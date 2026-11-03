@@ -32,8 +32,8 @@ def table_field(note: Path, name: str) -> str:
     return m.group(1).strip() if m else ""
 
 
-def body(clients: Path, client_note: str, now: dt.datetime) -> str:
-    lines = [f"Created: {now:%Y-%m-%d %H:%M}", ""]
+def body(clients: Path, client_note: str) -> str:
+    lines = []
     for client in sorted((p for p in clients.iterdir() if p.is_dir()), key=lambda p: p.name.lower()):
         sdm = table_field(client / f"{client_note}.md", "SDM")
         lines += [f"## {client.name}", f"SDM: {sdm}".rstrip(), "", ""]
@@ -48,7 +48,7 @@ def create(clients: Path, folder: Path, client_note: str, now: dt.datetime | Non
     path = folder / f"{now:%Y.%m.%d}.md"
     if not path.exists():
         folder.mkdir(parents=True, exist_ok=True)
-        path.write_text(body(clients, client_note, now))
+        path.write_text(body(clients, client_note))
     return path
 
 
@@ -61,9 +61,10 @@ def main(argv: list[str] | None = None) -> int:
     if not args.clients.is_dir():
         print(f"no such clients folder: {args.clients}", file=sys.stderr)
         return 1
+    new = not (args.folder / f"{dt.date.today():%Y.%m.%d}.md").exists()
     path = create(args.clients, args.folder, args.client_note)
     print(path)
-    notes.open_in_obsidian(path)
+    notes.open_in_obsidian(path, new)
     return 0
 
 

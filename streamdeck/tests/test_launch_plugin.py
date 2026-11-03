@@ -480,7 +480,7 @@ class OneOnOneTest(unittest.TestCase):
         path = oneonone.create(self.clients, self.folder, "Client Info", self.now)
         self.assertEqual(path.name, "2026.11.03.md")
         text = path.read_text()
-        self.assertTrue(text.startswith("Created: 2026-11-03 09:05\n"))
+        self.assertTrue(text.startswith("## athena\n"))  # the file name is the date; no header
         self.assertIn("## athena\nSDM: Antonella\n", text)
         self.assertIn("## Brookfield\nSDM:\n", text)  # empty row
         self.assertIn("## Faire\nSDM:\n", text)  # no Client Info note
