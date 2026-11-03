@@ -9,6 +9,7 @@
     "name": "astronomer-vault",
     "client_note": "Client Info",
     "clients_root": "! Clients",
+    "one_on_ones": "! Astronomer/1<>1s",
     "_comment": "Client notes live at <clients_root>/<Active|Inactive>/<Client>/<client_note>.md; the Active/Inactive folder in Obsidian is the source of truth for the deck."
   },
   "customer_notes": {

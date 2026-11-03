@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "plugins/com.jonath
 
 import launch  # noqa: E402
 import notes  # noqa: E402
+import oneonone  # noqa: E402
 import whiteboard  # noqa: E402
 import render  # noqa: E402
 from deck import Deck  # noqa: E402
@@ -460,6 +461,36 @@ class WhiteboardEmbedTest(unittest.TestCase):
         self.note.write_text("freeform text\n")
         whiteboard.embed(self.note, "a.png")
         self.assertEqual(self.note.read_text(), "freeform text\n\n![[a.png]]\n")
+
+
+class OneOnOneTest(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.clients = Path(tmp.name) / "Active"
+        self.folder = Path(tmp.name) / "1<>1s"
+        for name, sdm in (("Faire", None), ("athena", "Antonella"), ("Brookfield", "")):
+            (self.clients / name).mkdir(parents=True)
+            if sdm is not None:
+                (self.clients / name / "Client Info.md").write_text(
+                    f"| Field | | Updated |\n|---|---|---|\n| AE | Sam | |\n| SDM | {sdm} | 2026-11-03 |\n")
+        self.now = __import__("datetime").datetime(2026, 11, 3, 9, 5)
+
+    def test_a_section_per_customer_with_its_sdm(self) -> None:
+        path = oneonone.create(self.clients, self.folder, "Client Info", self.now)
+        self.assertEqual(path.name, "2026.11.03.md")
+        text = path.read_text()
+        self.assertTrue(text.startswith("Created: 2026-11-03 09:05\n"))
+        self.assertIn("## athena\nSDM: Antonella\n", text)
+        self.assertIn("## Brookfield\nSDM:\n", text)  # empty row
+        self.assertIn("## Faire\nSDM:\n", text)  # no Client Info note
+        order = [line[3:] for line in text.split("\n") if line.startswith("## ")]
+        self.assertEqual(order, ["athena", "Brookfield", "Faire", "Internal"])
+
+    def test_second_press_keeps_the_note(self) -> None:
+        path = oneonone.create(self.clients, self.folder, "Client Info", self.now)
+        path.write_text("my notes")
+        self.assertEqual(oneonone.create(self.clients, self.folder, "Client Info", self.now).read_text(), "my notes")
 
 
 _spec = importlib.util.spec_from_file_location("link_hotkeys", Path(__file__).resolve().parents[1] / "link-hotkeys.py")

@@ -112,7 +112,10 @@ it. Re-run either after adding a customer folder, a repo, or a client note,
 or press **Rescan** on the deck (it restarts the app, ~5 s).
 
 - **Home**: Astronomer, Meeting, Gridfinity (only on a Mac with the kiosk
-  repo cloned), Rescan; **Recent** (the last
+  repo cloned), Rescan; **1:1** (creates or opens today's
+  `YYYY.MM.DD.md` in the vault's `! Astronomer/1<>1s`, with a heading and the
+  `SDM` row from Client Info for each active customer, then Internal);
+  **Recent** (the last
   seven customer pages opened) and a live **containers** key (running
   OrbStack containers by project; press opens OrbStack, hold 1 s stops them
   all). Leftmost dial: CPU / GPU / memory, turn for the top CPU and memory

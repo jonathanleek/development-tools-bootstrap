@@ -11,7 +11,7 @@
 Pages are derived, not hand-placed:
 
 - Home: Astronomer, Meeting, Gridfinity (only where its plugin is linked),
-  Rescan; a live containers key and
+  Rescan; 1:1 (today's note for the weekly 1:1), Recent, a live containers key and
   the load dial (CPU / GPU / memory), both drawn by the Launch plugin.
 - Astronomer: walks ~/Documents/git/astronomer one page per folder. A folder
   that is a git repo gets a repo page (Ghostty here, PyCharm, Finder). The
@@ -56,6 +56,7 @@ CUSTOMER_INDEX = STATE / "customers.json"  # read by the Launch plugin (customer
 CUSTOMERS_PROFILE = "Customers"
 NOTES_PY = HERE / "plugins/com.jonathanleek.launch.sdPlugin/notes.py"
 WHITEBOARD_PY = HERE / "plugins/com.jonathanleek.launch.sdPlugin/whiteboard.py"
+ONEONONE_PY = HERE / "plugins/com.jonathanleek.launch.sdPlugin/oneonone.py"
 BUILD = HERE / "build"
 NAMESPACE = uuid.UUID("5c2f0d6e-1b7a-4a4e-9c3e-7a1e6b2c9d41")
 
@@ -765,6 +766,16 @@ def meeting_page(profile: Profile) -> Page:
     return page
 
 
+def one_on_one_key() -> Key:
+    """Creates or opens today's 1:1 note: a section per active customer with
+    its SDM (oneonone.py, run as its own process)."""
+    v = CONFIG["vault"]
+    vault = expand(v["path"])
+    argv = ["/usr/bin/python3", "-I", str(ONEONONE_PY), str(vault / v["clients_root"] / "Active"),
+            str(vault / v["one_on_ones"]), "--client-note", v["client_note"]]
+    return launch_key(argv, tile(["1:1"], C_HOME, app_icon(CONFIG["apps"]["obsidian"])))
+
+
 def home_page(profile: Profile, book: CustomerBook) -> Page:
     home = profile.page("home", "Home")
     try:
@@ -780,7 +791,8 @@ def home_page(profile: Profile, book: CustomerBook) -> Page:
         tile(["Rescan"], C_HOME, footer="navigator"),
         cwd=str(REPO),
     )
-    home.keys[(0, 1)] = switch_key(tile(["Recent"], C_CUSTOMER, footer="customers"), CUSTOMERS_PROFILE, 0)
+    home.keys[(0, 1)] = one_on_one_key()
+    home.keys[(1, 1)] = switch_key(tile(["Recent"], C_CUSTOMER, footer="customers"), CUSTOMERS_PROFILE, 0)
     # live, drawn by the Launch plugin (mac.py, customers.py); the active
     # customers get the rightmost dial, the easiest one to reach
     home.keys[(2, 1)] = status_key("containers", argv=["/usr/bin/open", "-a", "OrbStack"])
