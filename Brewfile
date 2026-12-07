@@ -49,7 +49,7 @@ cask "font-hack-nerd-font"                        # glyphs for powerlevel10k
 cask "ghostty"                                    # terminal (GPU, native); config in dotfiles/config/ghostty
 cask "sublime-text"
 cask "obsidian"
-cask "jetbrains-toolbox"                          # installs PyCharm, DataGrip, etc.
+cask "visual-studio-code"                         # VS Code; cask links the `code` CLI into Homebrew's bin
 cask "orbstack"                                   # Docker runtime + Linux VMs (Docker Desktop replacement)
 cask "claude"                                     # Claude desktop app
 # NOTE: do NOT install the claude-code cask. It puts a second `claude` at
