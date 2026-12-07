@@ -60,6 +60,24 @@ cask "simion/termic/termic"                       # Termic — run coding agents
 cask "lm-studio"                                  # LM Studio — run local LLMs
 
 # ===========================================================================
+# VS Code extensions (installed with `code --install-extension`)
+# ===========================================================================
+vscode "anthropic.claude-code"                    # Claude Code in the editor
+vscode "astronomer.astronomer-vscode"             # Astronomer / Airflow
+vscode "ms-python.python"                         # interpreter selection, tests, environments
+vscode "ms-python.vscode-pylance"                 # type checking + completion (Python dependency)
+vscode "ms-python.debugpy"                        # debugger (Python dependency)
+vscode "ms-python.vscode-python-envs"             # environment manager (Python dependency)
+vscode "charliermarsh.ruff"                       # lint + format
+vscode "mtxr.sqltools"                            # SQL client; needs a driver extension per database
+vscode "timonwong.shellcheck"                     # shell script linting (bundles the shellcheck binary)
+vscode "foxundermoon.shell-format"                # shell script formatting
+vscode "redhat.vscode-yaml"                       # YAML schemas + validation
+vscode "tamasfe.even-better-toml"                 # TOML syntax + validation
+vscode "github.vscode-pull-request-github"        # review and check out PRs
+vscode "ms-azuretools.vscode-containers"          # containers, images, logs (works with OrbStack)
+
+# ===========================================================================
 # Browsers & communication
 # ===========================================================================
 # cask "brave-origin"                             # installed outside brew on this Mac (self-updates)
