@@ -83,11 +83,14 @@ def vault_of(path: Path) -> Path | None:
     return next((p for p in path.parents if (p / ".obsidian").is_dir()), None)
 
 
-def open_in_obsidian(path: Path) -> None:
+def open_in_obsidian(path: Path, new: bool = False) -> None:
     """Open the note, then reveal it in the file explorer. Two steps: the
-    plain path link copes with a note Obsidian hasn't indexed yet; the
-    reveal is a command, which only the Advanced URI plugin can run from a
-    link, on whatever note is then active."""
+    plain path link opens any file; the reveal is a command, which only the
+    Advanced URI plugin can run from a link, on whatever note is then active.
+    A note created a moment ago is ignored by the link until Obsidian has
+    noticed the file, hence the wait when new."""
+    if new:
+        time.sleep(1.0)
     subprocess.run(["/usr/bin/open", f"obsidian://open?path={quote(str(path))}"], check=False)
     vault = vault_of(path)
     if vault is None:
@@ -114,9 +117,10 @@ def main(argv: list[str] | None = None) -> int:
     title = ask_title(args.client)
     if title is None:
         return 0
+    new = not note_path(args.client, title).exists()
     path = create(args.client, title)
     print(path)
-    open_in_obsidian(path)
+    open_in_obsidian(path, new)
     return 0
 
 
