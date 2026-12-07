@@ -11,11 +11,6 @@ export PATH="$HOME/.local/bin:$PATH"
 # go install (mi6)
 export PATH="$HOME/go/bin:$PATH"
 
-# JetBrains Toolbox shell scripts (pycharm, datagrip, ...)
-JB_SCRIPTS="$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
-[[ -d "$JB_SCRIPTS" ]] && export PATH="$PATH:$JB_SCRIPTS"
-unset JB_SCRIPTS
-
 # LM Studio CLI (lms)
 [[ -d "$HOME/.lmstudio/bin" ]] && export PATH="$PATH:$HOME/.lmstudio/bin"
 
