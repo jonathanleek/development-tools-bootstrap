@@ -122,7 +122,7 @@ or press **Rescan** on the deck (it restarts the app, ~5 s).
   processes, press for Activity Monitor. Rightmost dial: active customers,
   alphabetical from the most recent one; press opens that customer.
 - **Astronomer** walks `~/Documents/git/astronomer` one page per folder down
-  to each git repo: Ghostty here, PyCharm, Finder. **Customers** is the union
+  to each git repo: Ghostty here, VS Code, Finder. **Customers** is the union
   of `customers/` folders and the Astronomer vault's `! Clients` notes, and the
   vault's Active / Inactive folders decide where a customer shows: Active ones
   on the Customers pages, Inactive ones behind an **Inactive ▸** key placed
@@ -164,7 +164,7 @@ or press **Rescan** on the deck (it restarts the app, ~5 s).
 `streamdeck/plugins/com.jonathanleek.launch.sdPlugin` is a small
 standard-library plugin (system Python, no install). It runs the `argv`
 stored in a key (the built-in Open action can't pass a working directory to
-PyCharm), draws the live keys and dials from the sources in `mac.py` and
+the IDE), draws the live keys and dials from the sources in `mac.py` and
 `customers.py`, and switches to the Customers profile. A plugin can only
 switch to a profile tagged as its own, so the generator writes that tag
 (`InstalledByPluginUUID` / `PreconfiguredName`) into the Customers

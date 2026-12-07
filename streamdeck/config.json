@@ -17,7 +17,8 @@
   },
   "apps": {
     "terminal": "Ghostty",
-    "ide": "PyCharm",
+    "ide": "Visual Studio Code",
+    "ide_label": "VS Code",
     "finder": "Finder",
     "obsidian": "Obsidian"
   },

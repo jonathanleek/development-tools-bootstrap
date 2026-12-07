@@ -14,7 +14,7 @@ Pages are derived, not hand-placed:
   Rescan; 1:1 (today's note for the weekly 1:1), Recent, a live containers key and
   the load dial (CPU / GPU / memory), both drawn by the Launch plugin.
 - Astronomer: walks ~/Documents/git/astronomer one page per folder. A folder
-  that is a git repo gets a repo page (Ghostty here, PyCharm, Finder). The
+  that is a git repo gets a repo page (Ghostty here, VS Code, Finder). The
   customers folder is the union of customer folders and the vault's Active
   client notes; a customer page adds an Obsidian key for its Client Info note
   and Slack keys for the channel links kept in that note.
@@ -297,7 +297,8 @@ def ghostty_key(path: Path) -> Key:
 
 def ide_key(path: Path) -> Key:
     app = CONFIG["apps"]["ide"]
-    return launch_key(["/usr/bin/open", "-a", app, str(path)], tile([app], C_BASE, app_icon(app)))
+    label = CONFIG["apps"].get("ide_label", app)  # "Visual Studio Code" is too long for a key
+    return launch_key(["/usr/bin/open", "-a", app, str(path)], tile([label], C_BASE, app_icon(app)))
 
 
 def finder_key(path: Path) -> Key:
