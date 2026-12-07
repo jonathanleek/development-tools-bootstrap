@@ -70,6 +70,8 @@ vscode "ms-python.debugpy"                        # debugger (Python dependency)
 vscode "ms-python.vscode-python-envs"             # environment manager (Python dependency)
 vscode "charliermarsh.ruff"                       # lint + format
 vscode "mtxr.sqltools"                            # SQL client; needs a driver extension per database
+vscode "mtxr.sqltools-driver-pg"                  # SQLTools driver: PostgreSQL
+vscode "mtxr.sqltools-driver-sqlite"              # SQLTools driver: SQLite
 vscode "timonwong.shellcheck"                     # shell script linting (bundles the shellcheck binary)
 vscode "foxundermoon.shell-format"                # shell script formatting
 vscode "redhat.vscode-yaml"                       # YAML schemas + validation
