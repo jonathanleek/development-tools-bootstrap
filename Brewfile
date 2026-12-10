@@ -78,6 +78,7 @@ vscode "redhat.vscode-yaml"                       # YAML schemas + validation
 vscode "tamasfe.even-better-toml"                 # TOML syntax + validation
 vscode "github.vscode-pull-request-github"        # review and check out PRs
 vscode "ms-azuretools.vscode-containers"          # containers, images, logs (works with OrbStack)
+vscode "skttl.vsc-project-lobby"                  # project picker over ~/Documents/git (configured in dotfiles/vscode/settings.json)
 
 # ===========================================================================
 # Browsers & communication
