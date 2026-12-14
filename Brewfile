@@ -8,9 +8,35 @@
 #   UniFi Protect (direct download from ui.com, or use the web console)
 
 # ===========================================================================
+# Per-Mac opt-outs
+# ===========================================================================
+# Names listed one per line in ~/.config/dotfiles/brew-skip (outside the repo)
+# are left out on that Mac: a formula, cask, tap, VS Code extension id, or App
+# Store app name. A cask from a tap matches by its short name too. `#` starts
+# a comment. Example for a work Mac:  ollama
+@brew_skip =
+  begin
+    File.readlines(File.expand_path("~/.config/dotfiles/brew-skip"), chomp: true)
+        .map { |line| line.sub(/#.*/, "").strip }
+        .reject(&:empty?)
+  rescue Errno::ENOENT
+    []
+  end
+
+def skipped?(name)
+  @brew_skip.include?(name) || @brew_skip.include?(name.split("/").last)
+end
+
+def tap(name, *args, **kw)    = skipped?(name) ? nil : super
+def brew(name, *args, **kw)   = skipped?(name) ? nil : super
+def cask(name, *args, **kw)   = skipped?(name) ? nil : super
+def mas(name, *args, **kw)    = skipped?(name) ? nil : super
+def vscode(name, *args, **kw) = skipped?(name) ? nil : super
+
+# ===========================================================================
 # Third-party taps
 # ===========================================================================
-tap "simion/termic"                               # Termic (upstream author's tap)
+tap "simion/tap"                                  # Termic (upstream author's tap; simion/termic is the old name)
 
 # ===========================================================================
 # CLI tools (formulae)
@@ -56,7 +82,7 @@ cask "claude"                                     # Claude desktop app
 # /opt/homebrew/bin, which wins in PATH over the self-updating native install
 # at ~/.local/bin and silently pins you to an old CLI. Install it with:
 #   curl -fsSL https://claude.ai/install.sh | bash
-cask "simion/termic/termic"                       # Termic — run coding agents in parallel git worktrees
+cask "simion/tap/termic"                          # Termic — run coding agents in parallel git worktrees
 cask "lm-studio"                                  # LM Studio — run local LLMs
 
 # ===========================================================================

@@ -9,7 +9,7 @@ development environment. Assumes `zsh`. **Idempotent** — safe to re-run.
 | Path | Purpose |
 |------|---------|
 | `setup.sh` | Top-level bootstrap — runs everything below in order |
-| `Brewfile` | All CLI tools, apps, fonts, and App Store apps (`brew bundle`) |
+| `Brewfile` | All CLI tools, apps, fonts, and App Store apps (`brew bundle`); names listed in `~/.config/dotfiles/brew-skip` are left out on that Mac |
 | `scripts/macos.sh` | Sensible macOS system defaults (`defaults write`) |
 | `scripts/bootstrap-keys.sh` | Generates an SSH key and registers it with GitHub |
 | `scripts/secrets-manifest.sh` | The list of secrets kept in Bitwarden (name, path, mode, note vs. attachment) |
