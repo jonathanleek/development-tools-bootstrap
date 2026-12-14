@@ -30,18 +30,36 @@ clone_one() {
   fi
 }
 
+# Per-Mac opt-outs: the same ~/.config/dotfiles/skip file the other scripts
+# read. A vault path listed there (relative to $HOME), or a folder above it
+# (e.g. Documents/git/westbound-workshop), is neither cloned nor registered.
+SKIP_FILE="$HOME/.config/dotfiles/skip"
+skip=()
+[[ -r "$SKIP_FILE" ]] && skip=("${(@f)$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$SKIP_FILE" || true)}")
+skipped() {
+  local rel="${1#$HOME/}" s
+  for s in $skip; do
+    [[ -n "$s" && ( "$rel" == "$s" || "$rel" == "$s"/* ) ]] && return 0
+  done
+  return 1
+}
+
+present=()
 for entry in $VAULTS; do
-  clone_one "${entry%%|*}" "${entry##*|}" \
+  dest="${entry%%|*}"
+  if skipped "$dest"; then
+    print "skipped: ${dest/#$HOME/~} (listed in ~/.config/dotfiles/skip)"
+    continue
+  fi
+  clone_one "$dest" "${entry##*|}" \
     || print "  ⚠ could not clone ${entry##*|} (check gh auth / SSH key, then re-run)"
+  [[ -d "$dest/.git" ]] && present+=("$dest")
 done
 
-# Register vaults with Obsidian (Obsidian should be closed while this runs).
+# Register the vaults that are actually on disk with Obsidian (Obsidian should
+# be closed while this runs). Failed or skipped clones aren't registered.
 OBSIDIAN_JSON="$HOME/Library/Application Support/obsidian/obsidian.json"
-python3 - "$OBSIDIAN_JSON" \
-  "$HOME/Documents/git/astronomer/astronomer-vault" \
-  "$HOME/Documents/git/personal/education-vault" \
-  "$HOME/Documents/git/personal/home-maintenance-vault" \
-  "$HOME/Documents/git/westbound-workshop/westbound-workshop-vault" <<'PY'
+python3 - "$OBSIDIAN_JSON" $present <<'PY'
 import json, os, sys, time, secrets
 cfg_path, *vaults = sys.argv[1:]
 os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
