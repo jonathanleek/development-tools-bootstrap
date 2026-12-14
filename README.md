@@ -102,7 +102,9 @@ Agent configuration per folder comes from
 `~/Documents/git` and every folder it creates. Each `.mi6/` layer starts as
 the stub set of files `mi6` reads; the instructions, permissions, and env
 in each layer are filled by hand. Set `GIT_ROOT` to build the tree
-somewhere else.
+somewhere else. A folder listed in `~/.config/dotfiles/skip` (relative to
+`$HOME`, e.g. `Documents/git/openstl`) is skipped on that Mac, along with
+everything under it.
 
 ## Stream Deck +
 
