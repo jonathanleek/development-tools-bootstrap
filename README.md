@@ -52,7 +52,7 @@ per-Mac opt-outs such as the Fusion MCP server on a work Mac.
 9. Starts the `ollama` service.
 10. Applies macOS defaults.
 11. Restores secrets from Bitwarden (SSH keys, AWS/Docker config, homelab secrets and Terraform state) — interactive.
-12. Generates an SSH key and adds it to GitHub (reuses a restored key if present).
+12. Generates an SSH key and adds it to GitHub (reuses a restored key if present; skipped on a Mac whose `~/.config/dotfiles/skip` lists `.ssh` or `.ssh/id_ed25519`).
 13. Clones the Obsidian/data vaults and registers them with Obsidian.
 14. Reproduces the Claude Code environment.
 15. Sets up the Stream Deck + (plugins, generated profile, Link Controller login item).
@@ -63,7 +63,10 @@ Runs `scripts/restore-secrets-from-bw.sh`, which restores everything listed in
 `scripts/secrets-manifest.sh` from the Bitwarden "Mac Migration" folder, with
 correct permissions. It prompts for your Bitwarden login/unlock (never stored)
 unless `BW_SESSION` is already set, and skips any file that already exists.
-Skippable — Ctrl-C the prompt to defer.
+Skippable — Ctrl-C the prompt to defer. Paths listed in
+`~/.config/dotfiles/skip` (relative to `$HOME`; a folder skips everything under
+it) aren't restored on that Mac, and if every secret is listed the script exits
+without asking for a Bitwarden login.
 
 Populate the vault first by running `scripts/backup-secrets-to-bw.sh` on the old
 machine. Small files are stored as Secure Note bodies; large ones (Terraform
