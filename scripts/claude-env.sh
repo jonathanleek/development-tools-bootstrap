@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Reproduce the Claude Code environment: plugin marketplaces, the astronomer-data
-# plugin, the narrowed airflow hook, and ~/.claude config.
+# plugin, and ~/.claude config.
 # Idempotent. Needs the `claude` CLI (native installer, ~/.local/bin).
 set -euo pipefail
 
@@ -26,17 +26,7 @@ claude plugin marketplace update 2>/dev/null || true
 log "Installing astronomer-data plugin..."
 claude plugin install astronomer-data@astronomer 2>/dev/null || true
 
-# 3. Re-apply the narrowed airflow-skill-suggester hook (plugin ships a broad one)
-log "Patching airflow-skill-suggester hook..."
-find "$CLAUDE_DIR/plugins/cache" -path '*skills/airflow/hooks/airflow-skill-suggester.sh' 2>/dev/null \
-| while read -r hook; do
-  [[ -f "$hook.orig-backup" ]] || cp "$hook" "$hook.orig-backup"
-  cp "$TPL/airflow-hook-patch.sh" "$hook"
-  chmod +x "$hook"
-  print "   patched $hook"
-done
-
-# 4. Config: CLAUDE.md + statusline (copy), settings.json (merge, don't clobber)
+# 3. Config: CLAUDE.md + statusline (copy), settings.json (merge, don't clobber)
 log "Installing Claude config..."
 cp "$TPL/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
 cp "$TPL/statusline.sh" "$CLAUDE_DIR/statusline.sh"
@@ -68,7 +58,7 @@ PY
 }
 merge_settings "$CLAUDE_DIR/settings.json"
 
-# 5. mi6 user layer (~/.mi6): the same preferences and settings for `mi6 claude`
+# 4. mi6 user layer (~/.mi6): the same preferences and settings for `mi6 claude`
 export PATH="${GOBIN:-$(go env GOPATH 2>/dev/null || print "$HOME/go")/bin}:$PATH"
 if command -v mi6 >/dev/null 2>&1; then
   log "Setting up the mi6 user layer..."
