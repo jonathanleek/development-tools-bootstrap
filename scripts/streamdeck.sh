@@ -60,16 +60,16 @@ if [[ -d "$LINK_CONTROLLER" ]]; then
   if /usr/bin/python3 "$REPO/streamdeck/link-hotkeys.py" --check; then
     print "ok:     Link Controller shortcuts"
   else
-    running=0
     if pgrep -xq "Insta360 Link Controller"; then
-      running=1
       osascript -e 'quit app "Insta360 Link Controller"'
       while pgrep -xq "Insta360 Link Controller"; do sleep 0.5; done
     fi
     /usr/bin/python3 "$REPO/streamdeck/link-hotkeys.py" >/dev/null
     print "set:    Link Controller shortcuts"
-    (( running )) && open -g -j "$LINK_CONTROLLER"
   fi
+  # The deck's camera keys only work while Link Controller is running; the
+  # login item covers later logins, this covers now.
+  pgrep -xq "Insta360 Link Controller" || open -g -j "$LINK_CONTROLLER"
   if ! osascript -e 'tell application "System Events" to get the name of every login item' | grep -q "Insta360 Link Controller"; then
     osascript -e "tell application \"System Events\" to make login item at end with properties {path:\"$LINK_CONTROLLER\", hidden:true}" >/dev/null
     print "added:  Insta360 Link Controller to login items"
