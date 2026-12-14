@@ -19,7 +19,7 @@ development environment. Assumes `zsh`. **Idempotent** — safe to re-run.
 | `scripts/claude-env.sh` | Reproduces the Claude Code environment (plugins, config) |
 | `scripts/streamdeck.sh` + `streamdeck/` | Stream Deck +: links the plugins, generates the profile from disk (see below) |
 | `dotfiles/` + `scripts/dotfiles.sh` | Shell dotfiles, symlinked into `$HOME` (see below) |
-| `claude-config/` | Canonical Claude config: `CLAUDE.md`, `statusline.sh`, `settings.json`, hook patch |
+| `claude-config/` | Canonical Claude config: `CLAUDE.md`, `statusline.sh`, `settings.json` |
 
 ## Dotfiles
 
@@ -89,8 +89,6 @@ Individual pieces can be run on their own, e.g. `./scripts/macos.sh`,
 Reproduces the personal Claude setup:
 - Adds the `astronomer/agents` and `anthropics/claude-plugins-official` marketplaces.
 - Installs the `astronomer-data` plugin.
-- Re-applies a **narrowed** `airflow-skill-suggester` hook (the shipped one matches
-  the fragment `"af"` and generic words, firing on unrelated prompts).
 - Installs `~/.claude/CLAUDE.md`, `~/.claude/statusline.sh`, and merges
   `~/.claude/settings.json` (statusline + read-only permission allowlist).
 
