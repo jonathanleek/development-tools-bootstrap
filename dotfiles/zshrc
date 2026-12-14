@@ -29,3 +29,5 @@ eval "$(pyenv init -)"
 # Start Claude Code under the mi6 config stack for the current folder.
 # `mi6 --bare claude` (or `command claude`) starts it with plain ~/.claude.
 alias claude='mi6 claude'
+export UV_NATIVE_TLS=1 # ADDED BY IRU
+export UV_SYSTEM_CERTS=1 # ADDED BY IRU

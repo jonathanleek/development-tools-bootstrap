@@ -11,6 +11,11 @@ export PATH="$HOME/.local/bin:$PATH"
 # go install (mi6)
 export PATH="$HOME/go/bin:$PATH"
 
+# Work Mac: trust the company TLS-inspection certificate in Node tools (code,
+# claude, npm). The file is exported from the System keychain once per Mac:
+#   security find-certificate -a -p /Library/Keychains/System.keychain > ~/.certs/corp-ca.pem
+[[ -r "$HOME/.certs/corp-ca.pem" ]] && export NODE_EXTRA_CA_CERTS="$HOME/.certs/corp-ca.pem"
+
 # LM Studio CLI (lms)
 [[ -d "$HOME/.lmstudio/bin" ]] && export PATH="$PATH:$HOME/.lmstudio/bin"
 
