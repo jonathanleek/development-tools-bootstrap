@@ -34,7 +34,10 @@ symlinks them into `$HOME`, so editing `~/.zshrc` edits the repo — commit the
 change here. Links are only made from the permanent clone at
 `~/Documents/git/personal/development-tools-bootstrap` (setup.sh clones it there
 if you ran it from a download); anything already in the way is moved to
-`<file>.bak-<timestamp>`, never deleted.
+`<file>.bak-<timestamp>`, never deleted. The `.mi6/` links are only made for
+org folders that exist on the Mac, and any target listed (one per line,
+relative to `$HOME`) in `~/.config/dotfiles/skip` is left alone, for
+per-Mac opt-outs such as the Fusion MCP server on a work Mac.
 
 ## What `setup.sh` does
 

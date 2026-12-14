@@ -3,7 +3,8 @@
     "git.autofetch": true,
     "claudeCode.hideOnboarding": true,
     "projectLobby.baseFolders": [
-        "/Users/jonathanleek/Documents/git"
+        "/Users/jonathanleek/Documents/git",
+        "/Users/jonathan.leek/Documents/git"
     ],
     "projectLobby.openBehavior": "currentWindow",
     "projectLobby.faviconMaxDepth": 1,

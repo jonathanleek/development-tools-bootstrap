@@ -27,7 +27,7 @@ brew "just"                                       # command runner
 brew "pre-commit"                                 # git hook framework
 brew "ansible"
 brew "openbao"                                    # `bao` CLI — homelab secrets (OpenBao)
-brew "astro"                                      # Astronomer / Airflow CLI
+brew "astro"                                      # Astronomer / Airflow CLI (pulls in podman + krunkit as deps; unused with OrbStack)
 brew "awscli"
 brew "ollama"                                     # run local LLMs (CLI + server)
 brew "pyenv"                                      # Python version manager

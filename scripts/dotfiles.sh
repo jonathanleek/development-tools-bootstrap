@@ -37,10 +37,27 @@ LINKS=(
   "mi6/git/arch-reactor/mcp.json|Documents/git/arch-reactor/.mi6/mcp.json"
 )
 
+# Per-Mac opt-outs: targets (relative to $HOME, as in LINKS) listed one per
+# line in this file are left alone. Lives outside the repo, e.g. a work Mac
+# skipping the Fusion MCP server.
+SKIP_FILE="$HOME/.config/dotfiles/skip"
+skip=()
+[[ -r "$SKIP_FILE" ]] && skip=("${(@f)$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$SKIP_FILE" || true)}")
+
 stamp="$(date +%Y%m%d%H%M%S)"
 for entry in $LINKS; do
+  rel="${entry#*|}"
   src="$REPO/dotfiles/${entry%%|*}"
-  dest="$HOME/${entry#*|}"
+  dest="$HOME/$rel"
+  if (( ${skip[(Ie)$rel]} )); then
+    print "skip:   ~/$rel (listed in ~/.config/dotfiles/skip)"
+    continue
+  fi
+  # mi6 layers only for org folders this Mac has; don't create empty ones
+  if [[ "$rel" == Documents/git/*/.mi6/* && ! -d "$HOME/${rel%%/.mi6/*}" ]]; then
+    print "skip:   ~/$rel (no ~/${rel%%/.mi6/*} on this Mac)"
+    continue
+  fi
   [[ -e "$src" ]] || { print "missing in repo, skip: ${src#$REPO/}"; continue; }
   if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
     print "ok:     ~/${dest#$HOME/}"
