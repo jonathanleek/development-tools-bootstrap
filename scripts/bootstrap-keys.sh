@@ -4,6 +4,19 @@
 set -euo pipefail
 
 KEY="$HOME/.ssh/id_ed25519"
+
+# Per-Mac opt-out: if ~/.config/dotfiles/skip lists .ssh/id_ed25519 or a folder
+# above it (e.g. .ssh), this Mac gets no SSH key and nothing is added to GitHub.
+SKIP_FILE="$HOME/.config/dotfiles/skip"
+if [[ -r "$SKIP_FILE" ]]; then
+  rel="${KEY#$HOME/}"
+  for s in "${(@f)$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$SKIP_FILE" || true)}"; do
+    if [[ -n "$s" && ( "$rel" == "$s" || "$rel" == "$s"/* ) ]]; then
+      print "Skipping SSH key setup: ~/$s is listed in ~/.config/dotfiles/skip."
+      exit 0
+    fi
+  done
+fi
 EMAIL="$(git config --global user.email 2>/dev/null || echo "$USER@$(hostname -s)")"
 TITLE="$(hostname -s)-$(date +%Y%m%d)"
 

@@ -12,6 +12,28 @@ set -euo pipefail
 
 source "${0:A:h}/secrets-manifest.sh"
 
+# Per-Mac opt-outs: the same ~/.config/dotfiles/skip file dotfiles.sh and
+# make-dirs.sh read. A path listed there (relative to $HOME) skips that secret,
+# or everything under it for a folder (e.g. .leek-homelab-secrets).
+SKIP_FILE="$HOME/.config/dotfiles/skip"
+skip=()
+[[ -r "$SKIP_FILE" ]] && skip=("${(@f)$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$SKIP_FILE" || true)}")
+skipped() {
+  local s
+  for s in $skip; do
+    [[ -n "$s" && ( "$1" == "$s" || "$1" == "$s"/* ) ]] && return 0
+  done
+  return 1
+}
+wanted=()
+for entry in $SECRETS; do
+  skipped "$(print -r -- "$entry" | cut -d'|' -f2)" || wanted+=("$entry")
+done
+if (( ${#wanted} == 0 )); then
+  echo "Every secret is listed in ~/.config/dotfiles/skip — nothing to restore on this Mac."
+  exit 0
+fi
+
 command -v bw >/dev/null || { echo "install first: brew install bitwarden-cli"; exit 1; }
 command -v jq >/dev/null || { echo "install first: brew install jq"; exit 1; }
 
@@ -63,6 +85,7 @@ restore() {
 
 for entry in $SECRETS; do
   IFS='|' read -r name rel mode kind <<< "$entry"
+  if skipped "$rel"; then echo "skip (listed in ~/.config/dotfiles/skip): $rel"; continue; fi
   restore "$name" "$rel" "$mode" "$kind"
 done
 
