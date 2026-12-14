@@ -36,7 +36,7 @@ def vscode(name, *args, **kw) = skipped?(name) ? nil : super
 # ===========================================================================
 # Third-party taps
 # ===========================================================================
-tap "simion/termic"                               # Termic (upstream author's tap)
+tap "simion/tap"                                  # Termic (upstream author's tap; simion/termic is the old name)
 
 # ===========================================================================
 # CLI tools (formulae)
@@ -82,7 +82,7 @@ cask "claude"                                     # Claude desktop app
 # /opt/homebrew/bin, which wins in PATH over the self-updating native install
 # at ~/.local/bin and silently pins you to an old CLI. Install it with:
 #   curl -fsSL https://claude.ai/install.sh | bash
-cask "simion/termic/termic"                       # Termic — run coding agents in parallel git worktrees
+cask "simion/tap/termic"                          # Termic — run coding agents in parallel git worktrees
 cask "lm-studio"                                  # LM Studio — run local LLMs
 
 # ===========================================================================
