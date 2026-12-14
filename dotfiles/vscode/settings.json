@@ -1,0 +1,18 @@
+{
+    "claudeCode.preferredLocation": "panel",
+    "git.autofetch": true,
+    "claudeCode.hideOnboarding": true,
+    "projectLobby.baseFolders": [
+        "/Users/jonathanleek/Documents/git"
+    ],
+    "projectLobby.openBehavior": "currentWindow",
+    "projectLobby.faviconMaxDepth": 1,
+    "projectLobby.ignoreFolders": [
+        "node_modules", ".git", "bin", "obj", "dist", ".vs", ".vscode",
+        ".venv", "venv", ".terraform", "target"
+    ],
+    "git.enableSmartCommit": true,
+    "workbench.editorAssociations": {
+        "*.md": "vscode.markdown.preview.editor"
+    }
+}

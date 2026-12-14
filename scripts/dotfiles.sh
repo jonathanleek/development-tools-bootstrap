@@ -26,6 +26,8 @@ LINKS=(
   "config/git/ignore|.config/git/ignore"
   "config/git/astronomer.gitconfig|.config/git/astronomer.gitconfig"
   "config/ghostty/config|.config/ghostty/config"
+  # VS Code user settings (VS Code writes through the link, so UI changes land here)
+  "vscode/settings.json|Library/Application Support/Code/User/settings.json"
   # mi6 layers. Only files checked to hold no secrets: env.json and mcp.json
   # are where tokens end up, and this repo is public.
   "mi6/git/AGENTS.md|Documents/git/.mi6/AGENTS.md"

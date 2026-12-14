@@ -28,7 +28,8 @@ config (`.gitconfig`, global ignore, the work identity for `astronomer/`), plus 
 mi6 layer files under `~/Documents/git` that hold no secrets (the folder-layout
 `AGENTS.md`; the Fusion MCP server for `personal`, `westbound-workshop` and
 `arch-reactor`), and the Ghostty
-config (quick terminal on cmd+enter). `scripts/dotfiles.sh`
+config (quick terminal on cmd+enter), and the VS Code user settings
+(`dotfiles/vscode/settings.json`). `scripts/dotfiles.sh`
 symlinks them into `$HOME`, so editing `~/.zshrc` edits the repo — commit the
 change here. Links are only made from the permanent clone at
 `~/Documents/git/personal/development-tools-bootstrap` (setup.sh clones it there
