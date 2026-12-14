@@ -15,7 +15,7 @@ development environment. Assumes `zsh`. **Idempotent** — safe to re-run.
 | `scripts/secrets-manifest.sh` | The list of secrets kept in Bitwarden (name, path, mode, note vs. attachment) |
 | `scripts/backup-secrets-to-bw.sh` / `scripts/restore-secrets-from-bw.sh` | Back up / restore everything in the manifest |
 | `scripts/make-dirs.sh` | Creates the `~/Documents/git/<org>/` directory structure, installs `mi6`, and gives every folder a `.mi6/` layer |
-| `scripts/vaults.sh` | Clones the Obsidian/data vaults and registers them with Obsidian |
+| `scripts/vaults.sh` | Clones the Obsidian/data vaults and registers them with Obsidian (skips any listed in `~/.config/dotfiles/skip`) |
 | `scripts/claude-env.sh` | Reproduces the Claude Code environment (plugins, config) |
 | `scripts/streamdeck.sh` + `streamdeck/` | Stream Deck +: links the plugins, generates the profile from disk (see below) |
 | `dotfiles/` + `scripts/dotfiles.sh` | Shell dotfiles, symlinked into `$HOME` (see below) |
