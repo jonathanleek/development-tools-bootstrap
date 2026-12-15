@@ -4,22 +4,71 @@
 Bootstrap a brand-new **Apple Silicon Mac** (arm64, macOS 15+/26) into a working
 development environment. Assumes `zsh`. **Idempotent** — safe to re-run.
 
+Not every Mac gets everything: the optional pieces are grouped into
+**features**, and each Mac names a **profile** that lists the features it gets
+(see [Features and profiles](#features-and-profiles)).
+
 ## Layout
 
 | Path | Purpose |
 |------|---------|
 | `setup.sh` | Top-level bootstrap — runs everything below in order |
-| `Brewfile` | All CLI tools, apps, fonts, and App Store apps (`brew bundle`); names listed in `~/.config/dotfiles/brew-skip` are left out on that Mac |
+| `Brewfile` | All CLI tools, apps, fonts, and App Store apps (`brew bundle`), grouped by feature |
+| `profiles/` | One file per kind of Mac, listing its features |
+| `scripts/lib.sh` | Shared helpers the scripts source: `enabled <feature>`, `skipped <path>` |
 | `scripts/macos.sh` | Sensible macOS system defaults (`defaults write`) |
 | `scripts/bootstrap-keys.sh` | Generates an SSH key and registers it with GitHub |
 | `scripts/secrets-manifest.sh` | The list of secrets kept in Bitwarden (name, path, mode, note vs. attachment) |
 | `scripts/backup-secrets-to-bw.sh` / `scripts/restore-secrets-from-bw.sh` | Back up / restore everything in the manifest |
 | `scripts/make-dirs.sh` | Creates the `~/Documents/git/<org>/` directory structure, installs `mi6`, and gives every folder a `.mi6/` layer |
-| `scripts/vaults.sh` | Clones the Obsidian/data vaults and registers them with Obsidian (skips any listed in `~/.config/dotfiles/skip`) |
+| `scripts/vaults.sh` | Clones the Obsidian/data vaults and registers them with Obsidian |
 | `scripts/claude-env.sh` | Reproduces the Claude Code environment (plugins, config) |
-| `scripts/streamdeck.sh` + `streamdeck/` | Stream Deck +: links the plugins, generates the profile from disk (see below) |
+| `scripts/streamdeck.sh` + `streamdeck/` | Stream Deck + (`desk` feature): links the plugins, generates the deck layout from disk (see below) |
 | `dotfiles/` + `scripts/dotfiles.sh` | Shell dotfiles, symlinked into `$HOME` (see below) |
-| `claude-config/` | Canonical Claude config: `CLAUDE.md`, `statusline.sh`, `settings.json` |
+| `claude-config/` | Canonical Claude config: `CLAUDE.md`, `statusline.sh`, `settings.json`, plus `settings.<feature>.json` per feature |
+
+## Features and profiles
+
+| Feature | What it covers |
+|---------|----------------|
+| `core` | Always on. Shell, git, dotfiles, language managers, editors, terminal, Claude, Slack, Zoom, Office, utilities, macOS defaults, the SSH key, `~/Documents/git/core/` |
+| `astronomer` | Work: `astro` CLI, the `astronomer/` git folders and vault, work git identity, Claude plugin, Okta Verify, the Astronomer Stream Deck layout |
+| `desk` | Hardware on the KVM/dock at the desk: Stream Deck, webcam controller |
+| `homelab` | ansible, OpenBao, network tools, homelab secrets and SSH keys |
+| `making` | Slicer, CAD, laser, board flashing; `westbound-workshop/` and `arch-reactor/` folders, the workshop vault, the Fusion MCP server |
+| `personal` | Personal apps; `personal/`, `apache/` and `openstl/` folders; personal vaults; AWS config |
+
+A **profile** is a file in [`profiles/`](./profiles) listing features, one per
+line. A Mac names its profile, one word, in `~/.config/dotfiles/profile`
+(outside the repo); `setup.sh` asks on the first run and writes it. A Mac
+with no profile file gets every feature.
+
+```sh
+echo personal-laptop > ~/.config/dotfiles/profile   # change this Mac's profile
+```
+
+Changing a profile only stops things being added from then on: nothing
+already installed, cloned or linked is removed.
+
+Every list in the repo tags its entries with a feature, so
+`grep -rn astronomer Brewfile scripts setup.sh claude-config` shows everything
+a feature owns:
+
+- `Brewfile`: `feature "<name>" do ... end` blocks; anything outside one is core.
+- `scripts/*.sh`: the first column of each list entry, e.g.
+  `"astronomer|astronomer/customers"`, and `enabled <feature>` guards.
+- `claude-config/settings.<feature>.json`: merged only where the feature is on.
+
+**To add a kind of Mac**, add a file to `profiles/`. **To add a feature**, tag
+entries with a new name and list it in the profiles that want it.
+
+**One-off exceptions** on a single Mac go in two files outside the repo, one
+entry per line, `#` for comments:
+
+- `~/.config/dotfiles/skip`: paths relative to `$HOME`. A link, git folder,
+  vault or secret at that path, or anywhere under it, is left alone.
+- `~/.config/dotfiles/brew-skip`: a formula, cask, tap, VS Code extension id
+  or App Store app name to leave out of `brew bundle`.
 
 ## Dotfiles
 
@@ -32,41 +81,52 @@ config (quick terminal on cmd+enter), and the VS Code user settings
 (`dotfiles/vscode/settings.json`). `scripts/dotfiles.sh`
 symlinks them into `$HOME`, so editing `~/.zshrc` edits the repo — commit the
 change here. Links are only made from the permanent clone at
-`~/Documents/git/personal/development-tools-bootstrap` (setup.sh clones it there
+`~/Documents/git/core/development-tools-bootstrap` (setup.sh clones it there
 if you ran it from a download); anything already in the way is moved to
-`<file>.bak-<timestamp>`, never deleted. The `.mi6/` links are only made for
-org folders that exist on the Mac, and any target listed (one per line,
-relative to `$HOME`) in `~/.config/dotfiles/skip` is left alone, for
-per-Mac opt-outs such as the Fusion MCP server on a work Mac.
+`<file>.bak-<timestamp>`, never deleted. Each link belongs to a feature (the
+work identity to `astronomer`, the Fusion MCP server to `making`) and is made
+only where the profile has it; the `.mi6/` links also need their org folder to
+exist on the Mac.
+
+The clone used to live in `~/Documents/git/personal/`. On a Mac that still has
+it there, move it and re-link (links pointing at the old path are replaced):
+
+```sh
+mkdir -p ~/Documents/git/core
+mv ~/Documents/git/personal/development-tools-bootstrap ~/Documents/git/core/
+~/Documents/git/core/development-tools-bootstrap/scripts/dotfiles.sh
+```
 
 ## What `setup.sh` does
 
+0. Asks which profile this Mac is, if it has none yet.
 1. Installs the Xcode Command Line Tools (and **waits** for them).
 2. Installs Rosetta 2.
 3. Installs Homebrew and wires it into the shell (`/opt/homebrew`).
-4. Installs everything in [`Brewfile`](./Brewfile) via `brew bundle`.
+4. Installs the [`Brewfile`](./Brewfile) entries for this Mac's features via `brew bundle`.
 5. Installs Oh My Zsh and links the dotfiles (shell config, powerlevel10k prompt).
 6. Installs the latest stable Python via `pyenv` (global).
 7. Installs the latest Terraform via `tfenv`.
 8. Creates the `~/Documents/git/<org>/` directory structure and runs `mi6 init` on every folder (installing `mi6` with `go install` first).
-9. Starts the `ollama` service.
-10. Applies macOS defaults.
-11. Restores secrets from Bitwarden (SSH keys, AWS/Docker config, homelab secrets and Terraform state) — interactive.
-12. Generates an SSH key and adds it to GitHub (reuses a restored key if present; skipped on a Mac whose `~/.config/dotfiles/skip` lists `.ssh` or `.ssh/id_ed25519`).
-13. Clones the Obsidian/data vaults and registers them with Obsidian.
-14. Reproduces the Claude Code environment.
-15. Sets up the Stream Deck + (plugins, generated profile, Link Controller login item).
+9. Applies macOS defaults.
+10. Restores secrets from Bitwarden (SSH keys, AWS config, homelab secrets and Terraform state) — interactive.
+11. Generates an SSH key and adds it to GitHub (reuses a restored key if present; skipped on a Mac whose `~/.config/dotfiles/skip` lists `.ssh` or `.ssh/id_ed25519`).
+12. Clones the Obsidian/data vaults and registers them with Obsidian.
+13. Reproduces the Claude Code environment.
+14. With the `desk` feature: sets up the Stream Deck + (plugins, generated layout, Link Controller login item).
 
-### Secret restore (step 11)
+Steps 4, 5, 8, 10, 12 and 13 each do only the parts that belong to this Mac's features.
+
+### Secret restore (step 10)
 
 Runs `scripts/restore-secrets-from-bw.sh`, which restores everything listed in
 `scripts/secrets-manifest.sh` from the Bitwarden "Mac Migration" folder, with
 correct permissions. It prompts for your Bitwarden login/unlock (never stored)
 unless `BW_SESSION` is already set, and skips any file that already exists.
-Skippable — Ctrl-C the prompt to defer. Paths listed in
-`~/.config/dotfiles/skip` (relative to `$HOME`; a folder skips everything under
-it) aren't restored on that Mac, and if every secret is listed the script exits
-without asking for a Bitwarden login.
+Skippable — Ctrl-C the prompt to defer. A secret is restored only where the
+profile has its feature (first column of the manifest), and paths listed in
+`~/.config/dotfiles/skip` aren't restored either; if nothing is left the
+script exits without asking for a Bitwarden login.
 
 Populate the vault first by running `scripts/backup-secrets-to-bw.sh` on the old
 machine. Small files are stored as Secure Note bodies; large ones (Terraform
@@ -93,10 +153,13 @@ Individual pieces can be run on their own, e.g. `./scripts/macos.sh`,
 ## Claude Code environment (`claude-config/` + `scripts/claude-env.sh`)
 
 Reproduces the personal Claude setup:
-- Adds the `astronomer/agents` and `anthropics/claude-plugins-official` marketplaces.
-- Installs the `astronomer-data` plugin.
+- Adds the `anthropics/claude-plugins-official` marketplace.
+- With the `astronomer` feature: adds the `astronomer/agents` marketplace and
+  installs the `astronomer-data` plugin.
 - Installs `~/.claude/CLAUDE.md`, `~/.claude/statusline.sh`, and merges
-  `~/.claude/settings.json` (statusline + read-only permission allowlist).
+  `~/.claude/settings.json` (statusline + read-only permission allowlist) from
+  `claude-config/settings.json` plus `settings.<feature>.json` for each of the
+  Mac's features. The merge only adds.
 
 ## Per-domain agent config (`scripts/make-dirs.sh`)
 
@@ -106,16 +169,22 @@ Agent configuration per folder comes from
 `~/Documents/git` and every folder it creates. Each `.mi6/` layer starts as
 the stub set of files `mi6` reads; the instructions, permissions, and env
 in each layer are filled by hand. Set `GIT_ROOT` to build the tree
-somewhere else. A folder listed in `~/.config/dotfiles/skip` (relative to
-`$HOME`, e.g. `Documents/git/openstl`) is skipped on that Mac, along with
-everything under it.
+somewhere else. Each folder belongs to a feature and is made only where the
+profile has it; `core/`, which holds this repo, is on every Mac.
 
 ## Stream Deck +
 
-The deck's profile is **generated from what's on disk**, not hand-built.
+Set up only on a Mac with the `desk` feature. `scripts/streamdeck.sh` links
+the plugins, sets the camera shortcuts, and installs the deck layout for that
+Mac: the first entry of its `LAYOUTS` table whose feature is in the profile.
+There is one layout today, the Astronomer one described below, so a `desk` Mac
+without `astronomer` gets the app and plugins and keeps whatever is on the
+deck. Another kind of Mac gets its own layout by adding a generator script and
+a line to that table.
+
+The Astronomer layout is **generated from what's on disk**, not hand-built.
 `streamdeck/generate.py` (run with `uv`) writes it straight into the Stream
-Deck app's profile folder; `scripts/streamdeck.sh` links the plugins and runs
-it. Re-run either after adding a customer folder, a repo, or a client note,
+Deck app's profile folder; `scripts/streamdeck.sh` runs it. Re-run either after adding a customer folder, a repo, or a client note,
 or press **Rescan** on the deck (it restarts the app, ~5 s).
 
 - **Home**: Astronomer, Meeting, Gridfinity (only on a Mac with the kiosk

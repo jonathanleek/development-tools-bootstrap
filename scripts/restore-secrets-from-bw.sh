@@ -11,26 +11,20 @@
 set -euo pipefail
 
 source "${0:A:h}/secrets-manifest.sh"
+source "${0:A:h}/lib.sh"
 
-# Per-Mac opt-outs: the same ~/.config/dotfiles/skip file dotfiles.sh and
-# make-dirs.sh read. A path listed there (relative to $HOME) skips that secret,
-# or everything under it for a folder (e.g. .leek-homelab-secrets).
-SKIP_FILE="$HOME/.config/dotfiles/skip"
-skip=()
-[[ -r "$SKIP_FILE" ]] && skip=("${(@f)$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$SKIP_FILE" || true)}")
-skipped() {
-  local s
-  for s in $skip; do
-    [[ -n "$s" && ( "$1" == "$s" || "$1" == "$s"/* ) ]] && return 0
-  done
-  return 1
-}
+# A secret is restored only if this Mac's profile has its feature. One-off
+# exceptions: a path listed in ~/.config/dotfiles/skip (relative to $HOME)
+# skips that secret, or everything under it for a folder (e.g. .ssh).
 wanted=()
 for entry in $SECRETS; do
-  skipped "$(print -r -- "$entry" | cut -d'|' -f2)" || wanted+=("$entry")
+  IFS='|' read -r feature name rel mode kind <<< "$entry"
+  if ! enabled "$feature"; then echo "skip (not in this Mac's profile: $feature): $rel"; continue; fi
+  if skipped "$rel"; then echo "skip (listed in ~/.config/dotfiles/skip): $rel"; continue; fi
+  wanted+=("$entry")
 done
 if (( ${#wanted} == 0 )); then
-  echo "Every secret is listed in ~/.config/dotfiles/skip — nothing to restore on this Mac."
+  echo "No secrets to restore on this Mac."
   exit 0
 fi
 
@@ -83,9 +77,8 @@ restore() {
   fi
 }
 
-for entry in $SECRETS; do
-  IFS='|' read -r name rel mode kind <<< "$entry"
-  if skipped "$rel"; then echo "skip (listed in ~/.config/dotfiles/skip): $rel"; continue; fi
+for entry in $wanted; do
+  IFS='|' read -r feature name rel mode kind <<< "$entry"
   restore "$name" "$rel" "$mode" "$kind"
 done
 

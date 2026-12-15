@@ -156,7 +156,7 @@ add_file() {
 }
 
 for entry in $SECRETS; do
-  IFS='|' read -r name rel mode kind <<< "$entry"
+  IFS='|' read -r feature name rel mode kind <<< "$entry"
   file="$HOME/$rel"
   [ -f "$file" ] || { echo "not on this Mac, skip: $rel"; continue; }
   case "$kind" in

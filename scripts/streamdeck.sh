@@ -1,12 +1,31 @@
 #!/bin/zsh
 # Set up the Stream Deck +: link the plugins into the Elgato app, generate the
-# profile from disk, make it the device default. Re-runnable.
+# layout from disk, make it the device default. Re-runnable.
+#
+# Part of the desk feature (hardware on the KVM/dock): does nothing on a Mac
+# whose profile lacks it. Which layout the deck gets depends on the Mac's other
+# features: see LAYOUTS below.
 #
 # What this can't do (see README "Stream Deck"): install the Zoom plugin
 # (Marketplace needs your Elgato login) or save camera presets.
 set -euo pipefail
 
+source "${0:A:h}/lib.sh"
+if ! enabled desk; then
+  print "streamdeck.sh: the desk feature isn't in this Mac's profile; skipping"
+  exit 0
+fi
+
 REPO="${0:A:h:h}"
+
+# Deck layouts: "feature | generator, relative to the repo". The deck gets the
+# first layout whose feature is in this Mac's profile, so order is priority.
+# A generator is run with `uv run <generator> --install --restart --set-default`.
+# To give another kind of Mac its own layout, add a generator and a line here.
+LAYOUTS=(
+  "astronomer|streamdeck/generate.py"
+)
+
 SD_SUPPORT="$HOME/Library/Application Support/com.elgato.StreamDeck"
 PLUGINS="$SD_SUPPORT/Plugins"
 KIOSK="${KIOSK_REPO:-$HOME/Documents/git/westbound-workshop/inventory-kiosk}"
@@ -78,10 +97,16 @@ if [[ -d "$LINK_CONTROLLER" ]]; then
   fi
 fi
 
-# 5. Generate and install the profile. Needs the device to have been seen by
-#    the app once (its UUID comes from the app's preferences).
-if defaults read com.elgato.StreamDeck Devices 2>/dev/null | grep -q 'DeviceName = "Stream Deck +"'; then
-  uv run --quiet "$REPO/streamdeck/generate.py" --install --restart --set-default
+# 5. Generate and install this Mac's layout. Needs the device to have been
+#    seen by the app once (its UUID comes from the app's preferences).
+generator=""
+for entry in $LAYOUTS; do
+  if enabled "${entry%%|*}"; then generator="${entry#*|}"; break; fi
+done
+if [[ -z "$generator" ]]; then
+  print "Stream Deck +: no layout for this Mac's profile (layouts: ${(j:, :)LAYOUTS%%|*}); app and plugins are set up, the deck keeps its current profile"
+elif defaults read com.elgato.StreamDeck Devices 2>/dev/null | grep -q 'DeviceName = "Stream Deck +"'; then
+  uv run --quiet "$REPO/$generator" --install --restart --set-default
 else
   print "Stream Deck +: not seen by the app yet. Plug it in, open the Stream Deck app once, then re-run scripts/streamdeck.sh"
 fi

@@ -1,8 +1,11 @@
 #!/bin/zsh
-# Reproduce the Claude Code environment: plugin marketplaces, the astronomer-data
-# plugin, and ~/.claude config.
+# Reproduce the Claude Code environment: plugin marketplaces, plugins, and
+# ~/.claude config. The Astronomer marketplace and plugin go only on a Mac
+# whose profile has the astronomer feature (scripts/lib.sh).
 # Idempotent. Needs the `claude` CLI (native installer, ~/.local/bin).
 set -euo pipefail
+
+source "${0:A:h}/lib.sh"
 
 REPO="${0:A:h:h}"          # repo root (scripts/ is one level down)
 TPL="$REPO/claude-config"
@@ -18,13 +21,15 @@ mkdir -p "$CLAUDE_DIR"
 
 # 1. Plugin marketplaces
 log "Adding plugin marketplaces..."
-claude plugin marketplace add astronomer/agents 2>/dev/null || true
+enabled astronomer && { claude plugin marketplace add astronomer/agents 2>/dev/null || true }
 claude plugin marketplace add anthropics/claude-plugins-official 2>/dev/null || true
 claude plugin marketplace update 2>/dev/null || true
 
-# 2. Plugin
-log "Installing astronomer-data plugin..."
-claude plugin install astronomer-data@astronomer 2>/dev/null || true
+# 2. Plugins
+if enabled astronomer; then
+  log "Installing astronomer-data plugin..."
+  claude plugin install astronomer-data@astronomer 2>/dev/null || true
+fi
 
 # 3. Config: CLAUDE.md + statusline (copy), settings.json (merge, don't clobber)
 log "Installing Claude config..."
@@ -32,28 +37,40 @@ cp "$TPL/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
 cp "$TPL/statusline.sh" "$CLAUDE_DIR/statusline.sh"
 chmod +x "$CLAUDE_DIR/statusline.sh"
 
-# Merge the template settings into a settings file. Used for ~/.claude and for
-# the mi6 user layer, which is the whole of Claude Code's settings under
-# `mi6 claude` (mi6 points CLAUDE_CONFIG_DIR at a set built from the layers).
+# The settings templates for this Mac: settings.json (core), then
+# settings.<feature>.json for each feature in its profile.
+templates=("$TPL/settings.json")
+for t in "$TPL"/settings.*.json(N); do
+  name="${${t:t}#settings.}"
+  enabled "${name:r}" && templates+=("$t")
+done
+
+# Merge the templates into a settings file (adds, never removes). Used for
+# ~/.claude and for the mi6 user layer, which is the whole of Claude Code's
+# settings under `mi6 claude` (mi6 points CLAUDE_CONFIG_DIR at a set built
+# from the layers).
 merge_settings() {
-python3 - "$TPL/settings.json" "$1" <<'PY'
+python3 - "$1" $templates <<'PY'
 import json, os, sys
-tpl = json.load(open(sys.argv[1]))
+dest, *templates = sys.argv[1:]
 try:
-    cur = json.load(open(sys.argv[2]))
+    cur = json.load(open(dest))
 except (FileNotFoundError, json.JSONDecodeError):
     cur = {}
-cur.setdefault("extraKnownMarketplaces", {}).update(tpl.get("extraKnownMarketplaces", {}))
-cur.setdefault("enabledPlugins", {}).update(tpl.get("enabledPlugins", {}))
-cur["tui"] = tpl.get("tui", cur.get("tui"))
-cur["statusLine"] = {"type": "command", "command": os.path.expanduser("~/.claude/statusline.sh")}
 allow = cur.setdefault("permissions", {}).setdefault("allow", [])
-for a in tpl.get("permissions", {}).get("allow", []):
-    if a not in allow:
-        allow.append(a)
-os.makedirs(os.path.dirname(sys.argv[2]), exist_ok=True)
-json.dump(cur, open(sys.argv[2], "w"), indent=2)
-print("   merged " + sys.argv[2].replace(os.path.expanduser("~"), "~"))
+for path in templates:
+    tpl = json.load(open(path))
+    cur.setdefault("extraKnownMarketplaces", {}).update(tpl.get("extraKnownMarketplaces", {}))
+    cur.setdefault("enabledPlugins", {}).update(tpl.get("enabledPlugins", {}))
+    if "tui" in tpl:
+        cur["tui"] = tpl["tui"]
+    for a in tpl.get("permissions", {}).get("allow", []):
+        if a not in allow:
+            allow.append(a)
+cur["statusLine"] = {"type": "command", "command": os.path.expanduser("~/.claude/statusline.sh")}
+os.makedirs(os.path.dirname(dest), exist_ok=True)
+json.dump(cur, open(dest, "w"), indent=2)
+print("   merged " + dest.replace(os.path.expanduser("~"), "~"))
 PY
 }
 merge_settings "$CLAUDE_DIR/settings.json"

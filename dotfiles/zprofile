@@ -16,9 +16,6 @@ export PATH="$HOME/go/bin:$PATH"
 #   security find-certificate -a -p /Library/Keychains/System.keychain > ~/.certs/corp-ca.pem
 [[ -r "$HOME/.certs/corp-ca.pem" ]] && export NODE_EXTRA_CA_CERTS="$HOME/.certs/corp-ca.pem"
 
-# LM Studio CLI (lms)
-[[ -d "$HOME/.lmstudio/bin" ]] && export PATH="$PATH:$HOME/.lmstudio/bin"
-
 # Added by OrbStack: command-line tools and integration
 # This won't be added again if you remove it.
 source ~/.orbstack/shell/init.zsh 2>/dev/null || :
