@@ -159,7 +159,7 @@ feature "making" do
   cask "autodesk-fusion"                          # CAD/CAM
   cask "lightburn"                                # laser control
   cask "raspberry-pi-imager"
-  cask "balenaetcher"
+  cask "etcher"                                   # balenaEtcher (the cask was renamed from balenaetcher)
 end
 
 # ===========================================================================
