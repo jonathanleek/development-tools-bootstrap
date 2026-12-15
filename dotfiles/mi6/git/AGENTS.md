@@ -2,8 +2,10 @@
 
 ## Folder layout
 One folder per org; repos go inside, named in kebab-case. Every folder has a
-`.mi6/` layer for the agent config of the repos below it.
+`.mi6/` layer for the agent config of the repos below it. Which folders a Mac
+has depends on its profile (`core/` is on every Mac).
 
+- `core/` — repos every Mac needs (e.g. development-tools-bootstrap)
 - `personal/` — personal projects and vaults
 - `astronomer/` — work
   - `internal/` — internal Astronomer work
@@ -16,4 +18,4 @@ One folder per org; repos go inside, named in kebab-case. Every folder has a
 - `openstl/` — OpenSTL civic projects
 
 New folders are added in `scripts/make-dirs.sh` in
-`personal/development-tools-bootstrap`, which creates them and their layers.
+`core/development-tools-bootstrap`, which creates them and their layers.

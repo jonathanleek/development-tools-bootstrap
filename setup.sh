@@ -6,15 +6,43 @@
 # Idempotent: safe to re-run. Package list lives in ./Brewfile,
 # helper scripts in ./scripts.
 #
+# Not every Mac gets everything. The optional pieces are grouped into features
+# (astronomer, desk, homelab, making, personal); a profile in ./profiles lists
+# the features for one kind of Mac, and ~/.config/dotfiles/profile names this
+# Mac's profile. Step 0 asks on the first run.
+#
 # Shell dotfiles (.zshrc, .zprofile, .p10k.zsh, ...) live in ./dotfiles and are
 # symlinked into $HOME from the permanent clone at
-# ~/Documents/git/personal/development-tools-bootstrap (step 5).
+# ~/Documents/git/core/development-tools-bootstrap (step 5).
 
 set -euo pipefail
 
 SCRIPT_DIR="${0:A:h}"
 
 log() { print -P "%F{cyan}==>%f $*"; }
+
+# ---------------------------------------------------------------------------
+# 0. Which profile is this Mac? (decides the optional features below)
+# ---------------------------------------------------------------------------
+PROFILE_FILE="$HOME/.config/dotfiles/profile"
+if [[ ! -s "$PROFILE_FILE" && -t 0 ]]; then
+  profiles=("$SCRIPT_DIR"/profiles/*(N.:t))
+  profiles=(${profiles:#README.md})
+  print "This Mac has no profile yet. Profiles: ${(j:, :)profiles}"
+  choice=""
+  vared -p "Profile for this Mac (empty = every feature): " choice
+  if [[ -n "$choice" ]]; then
+    [[ -r "$SCRIPT_DIR/profiles/$choice" ]] || { print "No profile '$choice' in $SCRIPT_DIR/profiles" >&2; exit 1; }
+    mkdir -p "${PROFILE_FILE:h}"
+    print -r -- "$choice" > "$PROFILE_FILE"
+  fi
+fi
+source "$SCRIPT_DIR/scripts/lib.sh"
+if (( FEATURES_ALL )); then
+  log "No profile set: installing every feature"
+else
+  log "Profile $(profile_name): core ${FEATURES[*]}"
+fi
 
 # ---------------------------------------------------------------------------
 # 1. Xcode Command Line Tools (blocking — homebrew needs these)
@@ -59,7 +87,7 @@ brew update
 brew upgrade
 
 # ---------------------------------------------------------------------------
-# 4. Install everything from the Brewfile (idempotent)
+# 4. Install the Brewfile entries for this Mac's features (idempotent)
 # ---------------------------------------------------------------------------
 log "Installing packages from Brewfile..."
 brew bundle --file "$SCRIPT_DIR/Brewfile" || \
@@ -79,7 +107,7 @@ fi
 # The dotfiles are symlinks into the permanent clone, so make sure it exists
 # (this script may be running from a downloaded copy). The repo is public, so
 # HTTPS works before any GitHub auth is set up.
-BOOTSTRAP="$HOME/Documents/git/personal/development-tools-bootstrap"
+BOOTSTRAP="$HOME/Documents/git/core/development-tools-bootstrap"
 if [[ ! -d "$BOOTSTRAP/.git" ]]; then
   log "Cloning development-tools-bootstrap to $BOOTSTRAP..."
   mkdir -p "${BOOTSTRAP:h}"
@@ -120,19 +148,13 @@ log "Creating directory structure..."
 # (~/go/bin, where mi6 lands, is on PATH for later shells via dotfiles/zprofile)
 
 # ---------------------------------------------------------------------------
-# 9. Start background services
-# ---------------------------------------------------------------------------
-log "Starting ollama service..."
-brew services start ollama || true
-
-# ---------------------------------------------------------------------------
-# 10. macOS system defaults
+# 9. macOS system defaults
 # ---------------------------------------------------------------------------
 log "Applying macOS defaults..."
 "$SCRIPT_DIR/scripts/macos.sh"
 
 # ---------------------------------------------------------------------------
-# 11. Restore secrets from Bitwarden (SSH keys, gh token, homelab secrets)
+# 10. Restore secrets from Bitwarden (SSH keys, gh token, homelab secrets)
 #     Runs before key/vault steps so restored GitHub auth is available.
 # ---------------------------------------------------------------------------
 log "Restoring secrets from Bitwarden..."
@@ -140,21 +162,21 @@ log "Restoring secrets from Bitwarden..."
   log "Secret restore skipped — run scripts/restore-secrets-from-bw.sh later"
 
 # ---------------------------------------------------------------------------
-# 12. SSH key + GitHub (reuses a restored key if present; else generates one)
+# 11. SSH key + GitHub (reuses a restored key if present; else generates one)
 # ---------------------------------------------------------------------------
 log "Bootstrapping SSH key..."
 "$SCRIPT_DIR/scripts/bootstrap-keys.sh" || \
   log "Key bootstrap skipped/failed — run scripts/bootstrap-keys.sh later"
 
 # ---------------------------------------------------------------------------
-# 13. Clone Obsidian/data vaults (needs GitHub auth from steps 11-12)
+# 12. Clone Obsidian/data vaults (needs GitHub auth from steps 10-11)
 # ---------------------------------------------------------------------------
 log "Setting up vaults..."
 "$SCRIPT_DIR/scripts/vaults.sh" || \
   log "Vault setup incomplete (GitHub auth?) — run scripts/vaults.sh later"
 
 # ---------------------------------------------------------------------------
-# 14. Reproduce the Claude Code environment (plugins, config)
+# 13. Reproduce the Claude Code environment (plugins, config)
 # ---------------------------------------------------------------------------
 # Install the CLI with the native installer (NOT the Homebrew cask — a second
 # `claude` in /opt/homebrew/bin wins PATH precedence and pins you to a stale
@@ -172,21 +194,26 @@ log "Setting up Claude Code environment..."
   log "Claude env setup incomplete — run scripts/claude-env.sh later"
 
 # ---------------------------------------------------------------------------
-# 15. Stream Deck + (plugins, generated profile, Link Controller login item)
+# 14. Desk hardware: Stream Deck + (plugins, generated layout, Link Controller
+#     login item). Only on a Mac whose profile has the desk feature.
 # ---------------------------------------------------------------------------
-log "Setting up the Stream Deck..."
-"$SCRIPT_DIR/scripts/streamdeck.sh" || \
-  log "Stream Deck setup incomplete — run scripts/streamdeck.sh later"
+if enabled desk; then
+  log "Setting up the Stream Deck..."
+  "$SCRIPT_DIR/scripts/streamdeck.sh" || \
+    log "Stream Deck setup incomplete — run scripts/streamdeck.sh later"
+fi
 
 # ---------------------------------------------------------------------------
 # Done
 # ---------------------------------------------------------------------------
 log "Setup complete."
 print -P "%F{yellow}Next steps:%f"
-print "  1. Open a NEW terminal window (so brew/pyenv/prompt load)."
-print "  2. Add any API keys (not in Bitwarden: the Anthropic key, WireGuard)."
-print "  3. Sign into the App Store, then re-run: brew bundle   (Fantastical / Magnet / etc.)"
-print "  4. Stream Deck: install the Zoom plugin from Marketplace, save camera presets and"
-print "     assign the Link Controller shortcuts (README, Stream Deck section)."
-print "  5. Manual installs (no cask): MakeMKV (cask disabled), Meshmixer, RevoScan5,"
-print "     Blueprint Studio, TeamSpeak 5, Reolink, Microsoft Defender, UniFi Protect."
+print "  - Open a NEW terminal window (so brew/pyenv/prompt load)."
+print "  - Add any API keys (not in Bitwarden: the Anthropic key, WireGuard)."
+print "  - Sign into the App Store, then re-run: brew bundle   (Fantastical / Magnet / etc.)"
+if enabled desk; then
+  print "  - Stream Deck: install the Zoom plugin from Marketplace, save camera presets and"
+  print "    assign the Link Controller shortcuts (README, Stream Deck section)."
+fi
+print "  - Manual installs (no cask): MakeMKV (cask disabled), Meshmixer, RevoScan5,"
+print "    Blueprint Studio, TeamSpeak 5, Reolink, Microsoft Defender, UniFi Protect."

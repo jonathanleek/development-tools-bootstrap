@@ -4,14 +4,17 @@
 # Needs GitHub auth (gh logged in, or an SSH key registered) for private repos.
 set -euo pipefail
 
+source "${0:A:h}/lib.sh"
+
 print -P "%F{cyan}==>%f Setting up vaults..."
 
-# "clone_path|github_slug"  (dir name == repo name, kebab-case)
+# "feature|clone_path|github_slug"  (dir name == repo name, kebab-case)
+# A vault is cloned only on a Mac whose profile has the feature.
 VAULTS=(
-  "$HOME/Documents/git/astronomer/astronomer-vault|jonathanleek/astronomer-vault"
-  "$HOME/Documents/git/personal/education-vault|jonathanleek/education-vault"
-  "$HOME/Documents/git/personal/home-maintenance-vault|jonathanleek/home-maintenance-vault"
-  "$HOME/Documents/git/westbound-workshop/westbound-workshop-vault|jonathanleek/westbound-workshop-vault"
+  "astronomer|$HOME/Documents/git/astronomer/astronomer-vault|jonathanleek/astronomer-vault"
+  "personal|$HOME/Documents/git/personal/education-vault|jonathanleek/education-vault"
+  "personal|$HOME/Documents/git/personal/home-maintenance-vault|jonathanleek/home-maintenance-vault"
+  "making|$HOME/Documents/git/westbound-workshop/westbound-workshop-vault|jonathanleek/westbound-workshop-vault"
 )
 
 clone_one() {
@@ -30,29 +33,23 @@ clone_one() {
   fi
 }
 
-# Per-Mac opt-outs: the same ~/.config/dotfiles/skip file the other scripts
-# read. A vault path listed there (relative to $HOME), or a folder above it
-# (e.g. Documents/git/westbound-workshop), is neither cloned nor registered.
-SKIP_FILE="$HOME/.config/dotfiles/skip"
-skip=()
-[[ -r "$SKIP_FILE" ]] && skip=("${(@f)$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$SKIP_FILE" || true)}")
-skipped() {
-  local rel="${1#$HOME/}" s
-  for s in $skip; do
-    [[ -n "$s" && ( "$rel" == "$s" || "$rel" == "$s"/* ) ]] && return 0
-  done
-  return 1
-}
-
+# One-off exceptions: a vault path listed in ~/.config/dotfiles/skip (relative
+# to $HOME), or a folder above it (e.g. Documents/git/westbound-workshop), is
+# neither cloned nor registered.
 present=()
 for entry in $VAULTS; do
-  dest="${entry%%|*}"
+  parts=("${(@s:|:)entry}")
+  feature="$parts[1]" dest="$parts[2]" slug="$parts[3]"
+  if ! enabled "$feature"; then
+    print "skipped: ${dest/#$HOME/~} (not in this Mac's profile: $feature)"
+    continue
+  fi
   if skipped "$dest"; then
     print "skipped: ${dest/#$HOME/~} (listed in ~/.config/dotfiles/skip)"
     continue
   fi
-  clone_one "$dest" "${entry##*|}" \
-    || print "  ⚠ could not clone ${entry##*|} (check gh auth / SSH key, then re-run)"
+  clone_one "$dest" "$slug" \
+    || print "  ⚠ could not clone $slug (check gh auth / SSH key, then re-run)"
   [[ -d "$dest/.git" ]] && present+=("$dest")
 done
 

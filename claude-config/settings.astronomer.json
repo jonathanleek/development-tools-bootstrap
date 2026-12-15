@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "astronomer": {
+      "source": {
+        "source": "github",
+        "repo": "astronomer/agents"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "astronomer-data@astronomer": true
+  }
+}
