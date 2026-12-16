@@ -61,7 +61,7 @@ brew "git"
 brew "gh"                                         # GitHub CLI
 brew "jq"                                         # JSON processor (used by the Claude statusline)
 brew "mas"                                        # Mac App Store CLI
-brew "bitwarden-cli"                               # `bw` — secret backup/restore
+brew "bitwarden-cli"                               # `bw` — secret backup/restore, vault scripts
 brew "node"
 brew "go"                                         # needed for `go install` of mi6 (scripts/make-dirs.sh)
 brew "uv"                                         # Python runner (inline-dependency scripts, virtualenvs)
@@ -111,15 +111,21 @@ vscode "skttl.vsc-project-lobby"                  # project picker over ~/Docume
 cask "slack"
 cask "zoom"
 
+# ---- Passwords & 2FA (settings to apply by hand: README, "Passwords and 2FA") ----
+# Bitwarden desktop is the App Store build, in the Mac App Store list below.
+# Do NOT add the `bitwarden` cask: only the App Store build has Touch ID
+# unlock and browser integration.
+cask "ente-auth"                                  # 2FA authenticator (TOTP codes). Not Authy.
+cask "yubico-authenticator"                       # manage YubiKeys (FIDO2 PIN, passkeys, OATH)
+
 # ---- Utilities ----
-# cask "bitwarden"                                # password manager (also TOTP) — installed outside brew on this Mac (self-updates)
-cask "ente-auth"                                  # 2FA authenticator
 cask "stats"                                      # free system monitor
 cask "appcleaner"
 cask "microsoft-office"                           # Word, Excel, PowerPoint, Outlook, OneNote
 
 # ---- Mac App Store (requires being signed into the App Store) ----
 # Find IDs with: mas search "<name>"
+mas "Bitwarden",    id: 1352778147                # password manager; App Store build on purpose (see above)
 mas "Fantastical",  id: 975937182
 mas "Magnet",       id: 441258766
 

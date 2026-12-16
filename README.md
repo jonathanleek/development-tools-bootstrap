@@ -150,6 +150,58 @@ chmod +x setup.sh
 Individual pieces can be run on their own, e.g. `./scripts/macos.sh`,
 `./scripts/vaults.sh`, `./scripts/claude-env.sh`, or `brew bundle`.
 
+## Passwords and 2FA
+
+Part of `core`, so the same on every Mac. `brew bundle` installs the apps;
+the settings can't be scripted (they sit behind a login or have no supported
+command-line switch) and are applied by hand, once per Mac.
+
+**Installed by the Brewfile**
+
+| App | Source | Note |
+|-----|--------|------|
+| Bitwarden desktop | Mac App Store (`mas`) | Must be the App Store build: it has Touch ID unlock and browser integration. Not the `bitwarden` cask. |
+| Bitwarden CLI (`bw`) | `bitwarden-cli` formula | Secret backup/restore and vault scripts (with `jq`) |
+| Ente Auth | `ente-auth` cask | The authenticator. Authy is not installed. |
+| Yubico Authenticator | `yubico-authenticator` cask | YubiKey management |
+
+**Manual, once per Mac**
+
+1. **First Bitwarden login.** Needs the master passphrase plus a YubiKey or an
+   Ente Auth code. Touch ID only works after that first login. This can't be
+   automated.
+2. **Bitwarden desktop → Settings → Security.**
+   - Unlock with Touch ID: on
+   - Vault timeout: On system lock
+   - Timeout action: Lock
+3. **Bitwarden desktop → Settings → App settings (all accounts).**
+   - Passkey provider: on (it links to the macOS setting in step 4)
+   - Keep Bitwarden running in the background: on
+   - Start automatically on login: on
+   - Allow screen capture: off
+   - Enable SSH agent: off (see the note below)
+4. **System Settings → General → AutoFill & Passwords.**
+   - AutoFill from: Passwords (Apple) off, Bitwarden on
+   - Set Up Codes In: Ente Auth if it is offered; never Bitwarden, never Apple
+     Passwords
+   - Delete After Use (verification codes): on
+5. **Brave Origin: Bitwarden extension.** Install it from the Chrome Web
+   Store, log in, and set Settings → Account security → Timeout action to
+   Lock. Leave "Unlock with biometrics" off: the desktop app doesn't register
+   its connector for Brave Origin, so Touch ID unlock isn't available there.
+
+**Rules**
+
+- Never save the Bitwarden master passphrase in Apple Passwords or a browser
+  password manager.
+- When a browser asks where to save a passkey for a hardware key, choose
+  **USB security key**.
+
+**Later: SSH agent.** The SSH keys are planned to move into Bitwarden's SSH
+agent. When they do, this repo also needs `SSH_AUTH_SOCK` in the shell
+dotfiles and matching `~/.ssh/config` changes, and step 3's "Enable SSH
+agent" flips to on. Nothing is set up for it yet.
+
 ## Claude Code environment (`claude-config/` + `scripts/claude-env.sh`)
 
 Reproduces the personal Claude setup:
